@@ -2,6 +2,7 @@ from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
 
 app = Ursina()
+player = FirstPersonController()
 
 blocks = {
     "grass_block": load_texture("assets/textures/groundEarth.png"),
@@ -10,14 +11,27 @@ blocks = {
     "bedrock_block": load_texture("assets/textures/stone07.png")
 }
 
-for x in range(10):
-    for z in range(10):
-        ground = Entity(model="assets/models/block_model",
-                scale=(1,1,1),
-                position=(x,1,z),
-                texture=blocks.get("grass_block"),
-                collider="box")
+class Block(Entity):
+    def __init__(self, position, block_type):
+        super().__init__(
+            position=position,
+            model="assets/models/block_model",
+            texture=blocks.get(block_type),
+            collider="box"
+        )
+        self.block_type = block_type
 
-camera = FirstPersonController()
+for x in range(-10,10):
+    for z in range(-10,10):
+        block = Block((x,0,z), "grass_block")
 
+def input(key):
+    if key == "right mouse down":
+        hit_info = raycast(camera.world_position, camera.forward, distance = 10)
+        if hit_info.hit:
+            block = Block(hit_info.entity.position + hit_info.normal, "grass_block")
+    elif key == "left mouse down":
+        hit_info = raycast(camera.world_position, camera.forward, distance = 10)
+        if hit_info.hit:
+            destroy(hit_info.entity)
 app.run()
