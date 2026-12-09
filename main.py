@@ -4,6 +4,10 @@ from ursina.prefabs.first_person_controller import FirstPersonController
 app = Ursina()
 player = FirstPersonController()
 
+# TODO: Add functionality to place dirt, stone and bedrock
+#       Add better terrain generation, so get dirt,stone to spawn under grass and have bedrock spawn at bottom of world
+#       Show selected block icon
+
 blocks = {
     "grass_block": load_texture("assets/textures/groundEarth.png"),
     "dirt_block": load_texture("assets/textures/groundMud.png"),
