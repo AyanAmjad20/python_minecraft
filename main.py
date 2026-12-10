@@ -1,12 +1,13 @@
 from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
+from perlin_noise import PerlinNoise
+import random
 
 app = Ursina()
 player = FirstPersonController()
 
-# TODO: Add functionality to place dirt, stone and bedrock
-#       Add better terrain generation, so get dirt,stone to spawn under grass and have bedrock spawn at bottom of world
-#       Show selected block icon
+noise = PerlinNoise(octaves=3, seed=random.randint(1,1000))
+
 
 blocks = {
     "grass_block": load_texture("assets/textures/groundEarth.png"),
@@ -15,6 +16,7 @@ blocks = {
     "bedrock_block": load_texture("assets/textures/stone07.png")
 }
 
+selected_block = "grass_block"
 class Block(Entity):
     def __init__(self, position, block_type):
         super().__init__(
@@ -25,17 +27,52 @@ class Block(Entity):
         )
         self.block_type = block_type
 
+min_height = -5
 for x in range(-10,10):
     for z in range(-10,10):
-        block = Block((x,0,z), "grass_block")
+        height = noise([x * 0.02, z * 0.02])
+        height = math.floor(height * 7.5)
+        for y in range(height,min_height - 1, -1):
+            if y == min_height:
+                block = Block((x,y + min_height,z), "bedrock_block")
+            elif y == height:
+                block = Block((x,y + min_height,z), "grass_block")
+            elif height - y > 2:
+                block = Block((x,y + min_height,z), "stone_block")
+            else:
+                block = Block((x,y + min_height,z), "dirt_block")
+
+
+block_in_hand = Entity(
+    parent=camera,
+    model="assets/models/block_model",
+    scale=0.2,
+    texture=blocks.get(selected_block),
+    position=(0.35,-0.25,0.5),
+    rotation=(-15,-30,-5)
+)
 
 def input(key):
+    global selected_block
     if key == "right mouse down":
-        hit_info = raycast(camera.world_position, camera.forward, distance = 10)
+        hit_info = raycast(camera.world_position, camera.forward, distance = 10, ignore=[player])
         if hit_info.hit:
-            block = Block(hit_info.entity.position + hit_info.normal, "grass_block")
+            block = Block(hit_info.entity.position + hit_info.normal, selected_block)
     elif key == "left mouse down":
         hit_info = raycast(camera.world_position, camera.forward, distance = 10)
         if hit_info.hit:
-            destroy(hit_info.entity)
+            if hit_info.entity.block_type != "bedrock_block":
+                destroy(hit_info.entity)
+
+    if key == "1":
+        selected_block = "grass_block"
+    elif key == "2":
+        selected_block = "dirt_block"
+    elif key == "3":
+        selected_block = "stone_block"
+    elif key == "4":
+        selected_block = "bedrock_block"
+
+def update():
+    block_in_hand.texture=blocks.get(selected_block)
 app.run()
