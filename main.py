@@ -2,30 +2,15 @@ from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
 from perlin_noise import PerlinNoise
 import random
+from Block import Block
+from blocks import blocks
 
 app = Ursina()
 player = FirstPersonController()
 
 noise = PerlinNoise(octaves=3, seed=random.randint(1,1000))
-
-
-blocks = {
-    "grass_block": load_texture("assets/textures/groundEarth.png"),
-    "dirt_block": load_texture("assets/textures/groundMud.png"),
-    "stone_block": load_texture("assets/textures/wallStone.png"),
-    "bedrock_block": load_texture("assets/textures/stone07.png")
-}
-
 selected_block = "grass_block"
-class Block(Entity):
-    def __init__(self, position, block_type):
-        super().__init__(
-            position=position,
-            model="assets/models/block_model",
-            texture=blocks.get(block_type),
-            collider="box"
-        )
-        self.block_type = block_type
+
 
 min_height = -5
 for x in range(-10,10):
