@@ -7,3 +7,7 @@ __Description of the challenge:__
 
 I am creating a minecraft clone in Python using the Ursina library
 I will not be using AI in the code, I will have to read the documentation to learn about the framework or watch youtube videos
+[Refactor in progress] if you try to compile this it wont work
+Dependencies needed before compiling:
+- Ursina: pip install ursina
+- perlin_noise: pip install perlin_noise
